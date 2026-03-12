@@ -1,0 +1,72 @@
+@page "/mlb"
+@layout Layout.MainLayout
+@inject My_Practice_AI_Site.Components.Services.MlbScoreService MlbService
+
+<h1>MLB Scoreboard</h1>
+
+<button @onclick="Refresh" disabled="@loading">Refresh</button>
+@if (loading)
+{
+    <p>Loading...</p>
+}
+else if (error is not null)
+{
+    <p class="text-danger">@error</p>
+}
+else
+{
+    <div>
+        @if (games?.Any() != true)
+        {
+            <p>No games found.</p>
+        }
+        else
+        {
+            foreach (var g in games!)
+            {
+                var highlight = g.HasMets ? "met-highlight" : "";
+                <div class="game @highlight" style="border:1px solid #ccc;padding:8px;margin:6px;border-radius:6px;">
+                    <div><strong>@g.Status</strong></div>
+                    <div>
+                        <span>@g.Away.Abbreviation</span>
+                        <span> @((g.Away.Score.HasValue) ? g.Away.Score.ToString() : "-")</span>
+                        <span> @(" @ ")</span>
+                        <span>@g.Home.Abbreviation</span>
+                        <span> @((g.Home.Score.HasValue) ? g.Home.Score.ToString() : "-")</span>
+                        @if (g.HasMets) { <span style="margin-left:8px;color:#b30000;font-weight:bold">Contains New York Mets</span> }
+                    </div>
+                </div>
+            }
+        }
+    </div>
+}
+
+@code {
+    private List<My_Practice_AI_Site.Components.Services.GameScore>? games;
+    private bool loading;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Refresh();
+    }
+
+    private async Task Refresh()
+    {
+        loading = true;
+        error = null;
+        try
+        {
+            games = await MlbService.GetScoreboardAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            loading = false;
+            StateHasChanged();
+        }
+    }
+}

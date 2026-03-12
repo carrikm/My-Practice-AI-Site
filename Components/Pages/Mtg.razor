@@ -1,0 +1,121 @@
+@page "/mtg"
+@layout Layout.MainLayout
+@inject My_Practice_AI_Site.Components.Services.MtgScraperService MtgService
+
+<h1>Magic: the Gathering</h1>
+
+<h2>Moxfield Decks</h2>
+<p>Showing decks for <strong>InnistradRevenueService</strong></p>
+<button @onclick="LoadMox" disabled="@loadingMox" class="cta">Refresh</button>
+@if (loadingMox) { <p>Loading...</p> }
+else if (moxError is not null) { <p class="text-danger">@moxError</p> }
+else
+{
+    if (moxDecks?.Any() != true) { <p>No decks found.</p> }
+    else
+    {
+        <ul>
+            @foreach (var d in moxDecks!)
+            {
+                <li><a href="@d.Url" target="_blank">@d.Title</a></li>
+            }
+        </ul>
+    }
+}
+
+<h2>MTGGoldfish Highlights</h2>
+<p>Player page: <a href="https://www.mtggoldfish.com/player/InnistradRevService" target="_blank">InnistradRevService</a></p>
+<button @onclick="LoadGoldfish" disabled="@loadingGold" class="cta">Refresh</button>
+@if (loadingGold) { <p>Loading...</p> }
+else if (goldError is not null) { <p class="text-danger">@goldError</p> }
+else
+{
+    if (goldResults?.Any() != true) { <p>No highlights found.</p> }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Event</th>
+                    <th>Format</th>
+                    <th>Deck</th>
+                    <th>Finish</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in goldResults!)
+                {
+                    <tr>
+                        <td>@(string.IsNullOrWhiteSpace(r.Date) ? "-" : r.Date)</td>
+                        <td>@(string.IsNullOrWhiteSpace(r.Event) ? "-" : r.Event)</td>
+                        <td>@(string.IsNullOrWhiteSpace(r.Format) ? "-" : r.Format)</td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(r.DeckUrl))
+                            {
+                                <a href="@r.DeckUrl" target="_blank">@(!string.IsNullOrWhiteSpace(r.DeckTitle) ? r.DeckTitle : "Deck")</a>
+                            }
+                            else
+                            {
+                                @(!string.IsNullOrWhiteSpace(r.DeckTitle) ? r.DeckTitle : "-")
+                            }
+                        </td>
+                        <td>@(string.IsNullOrWhiteSpace(r.Finish) ? "-" : r.Finish)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+
+@code {
+    private List<My_Practice_AI_Site.Components.Services.MoxDeck>? moxDecks;
+    private List<My_Practice_AI_Site.Components.Services.MtgGoldfishResult>? goldResults;
+    private bool loadingMox;
+    private bool loadingGold;
+    private string? moxError;
+    private string? goldError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Task.WhenAll(LoadMox(), LoadGoldfish());
+    }
+
+    private async Task LoadMox()
+    {
+        loadingMox = true;
+        moxError = null;
+        try
+        {
+            moxDecks = await MtgService.GetMoxfieldDecksAsync("InnistradRevenueService");
+        }
+        catch (Exception ex)
+        {
+            moxError = ex.Message;
+        }
+        finally
+        {
+            loadingMox = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadGoldfish()
+    {
+        loadingGold = true;
+        goldError = null;
+        try
+        {
+            goldResults = await MtgService.GetGoldfishHighlightsAsync("https://www.mtggoldfish.com/player/InnistradRevService");
+        }
+        catch (Exception ex)
+        {
+            goldError = ex.Message;
+        }
+        finally
+        {
+            loadingGold = false;
+            StateHasChanged();
+        }
+    }
+}

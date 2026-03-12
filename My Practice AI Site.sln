@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36429.23 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "My Practice AI Site", "My Practice AI Site.csproj", "{02EE2FC9-3B05-41E4-9F8F-B6F4F8CF206A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{02EE2FC9-3B05-41E4-9F8F-B6F4F8CF206A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{02EE2FC9-3B05-41E4-9F8F-B6F4F8CF206A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{02EE2FC9-3B05-41E4-9F8F-B6F4F8CF206A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{02EE2FC9-3B05-41E4-9F8F-B6F4F8CF206A}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {BC18E8BD-9769-4167-BDD1-DE129BDB9FB7}
+	EndGlobalSection
+EndGlobal
